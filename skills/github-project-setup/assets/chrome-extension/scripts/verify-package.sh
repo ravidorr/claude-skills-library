@@ -20,8 +20,8 @@ if (!gecko?.id) {
 }
 
 const required = gecko.data_collection_permissions?.required;
-if (!Array.isArray(required) || !required.includes('none')) {
-  console.error('Packaged manifest must declare data_collection_permissions.required including \"none\"');
+if (!Array.isArray(required) || required.length === 0) {
+  console.error('Packaged manifest must declare data_collection_permissions.required (\"none\" when no data is collected)');
   process.exit(1);
 }
 

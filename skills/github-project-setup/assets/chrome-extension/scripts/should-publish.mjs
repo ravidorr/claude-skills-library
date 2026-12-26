@@ -56,7 +56,8 @@ function runCli() {
     .trim()
     .split('\n')
     .filter(Boolean);
-  const isNewExtension = !existsAt(mergeBase, 'manifest.json');
+  // Missing from both revisions is a setup error, not a new extension: let the reads below fail loudly.
+  const isNewExtension = !existsAt(mergeBase, 'manifest.json') && existsAt(headSha, 'manifest.json');
   const result = !isNewExtension && shouldPublish({
     changedFiles,
     baseManifest: JSON.parse(gitOutput(['show', `${mergeBase}:manifest.json`])),

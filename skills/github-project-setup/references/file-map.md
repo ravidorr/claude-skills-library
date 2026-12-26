@@ -27,7 +27,7 @@ Note: `ci.yml` and `release.yml` use GitHub `${{ ... }}` expressions. Replace on
 | `lighthouserc.app.json` / `lighthouserc.static.json` | `lighthouserc.json` (pick one; web only) |
 | `husky/*` | `.husky/*` (`chmod +x`) |
 | `scripts/check-release.mjs` | `scripts/check-release.mjs` |
-| `test/check-release.test.mjs`, `test/check-release-cli.test.mjs` | same paths (tests for the release script; `semver` devDependency required) |
+| `test/check-release.test.mjs`, `test/check-release-cli.test.mjs` | same paths (tests for the release script; `semver` devDependency required; in a Vitest project, import from `vitest` instead of `@jest/globals`) |
 | `scripts/coverage-summary.mjs` | `scripts/coverage-summary.mjs` (PR coverage comment) |
 | `vitest.config.ts` | `vitest.config.ts` (100% coverage thresholds) |
 | `github/workflows/ci.yml`, `release.yml` | `.github/workflows/*` (never include a Lighthouse job for non-web projects) |

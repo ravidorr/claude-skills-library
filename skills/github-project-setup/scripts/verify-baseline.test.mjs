@@ -116,6 +116,8 @@ test('extension files are required only when there is an extension manifest', ()
     assertVerifierCheck(runVerifier(root), 'FAIL', 'extension file CHROMEWEBSTORE.md');
     writeFileSync(join(root, 'CHROMEWEBSTORE.md'), '# Listing\n');
     assertVerifierCheck(runVerifier(root), 'ok', 'extension file CHROMEWEBSTORE.md');
+    assert.match(runVerifier(root).stdout, /info\s+no publish-stores\.yml/);
+    assertVerifierCheck(runVerifier(root), 'FAIL', 'CI runs check-version');
   });
 });
 

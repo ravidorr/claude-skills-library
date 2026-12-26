@@ -6,27 +6,27 @@ Internal listing metadata for the store dashboards. Not part of the packaged ZIP
 
 ## Store Listing
 
-**Extension Name**
+### Extension Name
 
 {{PROJECT_NAME}}
 
-**Short Description**
+### Short Description
 
 {{PROJECT_DESCRIPTION}}
 
-**Detailed Description**
+### Detailed Description
 
 TODO: what it does, on which sites, and what leaves the device.
 
-**Category**
+### Category
 
 TODO
 
-**Single Purpose**
+### Single Purpose
 
 TODO: one sentence.
 
-**Primary Language**
+### Primary Language
 
 English
 

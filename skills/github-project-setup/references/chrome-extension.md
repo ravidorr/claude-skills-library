@@ -22,16 +22,21 @@ Placeholders: `{{VERSION}}` is the `package.json` version. The others are in `fi
 
 - `check-version`: `node scripts/check-version-sync.mjs`
 - `validate:security-policy`: `node scripts/validate-security-policy-version.mjs`
-- `test:security-policy`: `node --test scripts/validate-security-policy-version.test.mjs`
 - `package`: `npm run build && bash scripts/package.sh`
 - `build` writes the extension to `dist/<project-name>/`.
 - Dev dependencies: `semver`, `eslint-plugin-no-emoji`, `eslint-plugin-no-em-dash`.
 
+`manifest.json` must be at the repository root: the release gate, `should-publish.mjs` and the verifier read it there.
+
 Keep `shippedDirectories` in `scripts/should-publish.mjs` in step with what the build reads. Without Firefox, delete `scripts/verify-package.sh` and the steps that call it.
+
+## CI and hooks
+
+Add `check-version` to the `quality` job in `ci.yml` and to `.husky/pre-push`, so a version mismatch fails before merge.
 
 ## Version bumps
 
-`check-release.mjs` also requires a bump for `manifest.json`, `icons/` and `design-system/`. In `AGENTS.md` and `CONTRIBUTING.md`, add those paths to the list of changes that need a version bump.
+`check-release.mjs` also requires a bump for `manifest.json`, `icons/` and `design-system/`. In `AGENTS.md` and `CONTRIBUTING.md`, add those paths to the list of changes that need a version bump. A bump updates `package.json`, `manifest.json`, the supported version row in `SECURITY.md`, `CHANGELOG.md` and the version history in `CHROMEWEBSTORE.md`.
 
 ## ESLint
 
@@ -50,7 +55,7 @@ import noEmDashPlugin from 'eslint-plugin-no-em-dash';
 
 ## Store setup (manual, by the user)
 
-The first submission to each store is manual. Then set:
+The first submission to each store is manual. Each publish job is skipped until its extension, add-on or product ID variable is set. After the first submission, set:
 
 | Store | Repository variables | Secrets |
 | --- | --- | --- |
@@ -58,6 +63,6 @@ The first submission to each store is manual. Then set:
 | Edge (environment `edge-addons`) | `EDGE_PRODUCT_ID` | `EDGE_CLIENT_ID`, `EDGE_API_KEY` |
 | Firefox (environment `firefox-addons`) | `AMO_ADDON_ID` | `AMO_JWT_ISSUER`, `AMO_JWT_SECRET` |
 
-Firefox also needs `browser_specific_settings.gecko.id` and `data_collection_permissions` in the manifest.
+Firefox also needs `browser_specific_settings.gecko.id` and `data_collection_permissions` in the manifest. Declare the data the extension really collects, or `"none"`.
 
 Publishing runs on merge to `main`, except for the pull request that first adds `manifest.json`. It is outward-facing: confirm with the user before adding the workflow.

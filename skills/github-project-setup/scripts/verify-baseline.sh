@@ -41,9 +41,12 @@ check ".nvmrc matches engines lower bound" "node -e \"const v=require('fs').read
 check "default branch is main" "git show-ref --verify --quiet refs/heads/main || git show-ref --verify --quiet refs/remotes/origin/main"
 check "design-system present (or documented omission)" "test -d design-system"
 if [ -f manifest.json ] && grep -q manifest_version manifest.json; then
-  for f in CHROMEWEBSTORE.md .github/workflows/publish-stores.yml .github/workflows/security-policy-version.yml scripts/validate-security-policy-version.mjs; do
+  for f in CHROMEWEBSTORE.md .github/workflows/security-policy-version.yml scripts/validate-security-policy-version.mjs; do
     check "extension file $f" "test -f $f"
   done
+  check "CI runs check-version" "grep -q 'check-version' .github/workflows/ci.yml"
+  check "pre-push runs check-version" "grep -q 'check-version' .husky/pre-push"
+  [ -f .github/workflows/publish-stores.yml ] || echo "info  no publish-stores.yml (fine when store publishing was declined)"
   check "ESLint bans emoji and em dashes" "grep -q no-emoji eslint.config.mjs && grep -q no-em-dash eslint.config.mjs"
 fi
 if command -v gh >/dev/null 2>&1 && git remote get-url origin >/dev/null 2>&1; then

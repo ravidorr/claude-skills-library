@@ -53,7 +53,8 @@ jobs:
 
   publish-chrome:
     needs: changes
-    if: needs.changes.outputs.publish == 'true'
+    # Skipped until the store is set up: the first submission is manual.
+    if: needs.changes.outputs.publish == 'true' && vars.CWS_EXTENSION_ID != ''
     name: Publish Chrome Web Store release
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -84,7 +85,6 @@ jobs:
           test -f dist/{{PROJECT_NAME}}/manifest.json
           unzip -l dist/{{PROJECT_NAME}}.zip | grep -q 'manifest.json'
           unzip -l dist/{{PROJECT_NAME}}.zip | grep -q 'icons/icon128.png'
-          bash scripts/verify-package.sh
       - id: auth
         uses: google-github-actions/auth@v3
         with:
@@ -208,7 +208,8 @@ jobs:
 
   publish-firefox:
     needs: changes
-    if: needs.changes.outputs.publish == 'true'
+    # Skipped until the store is set up: the first submission is manual.
+    if: needs.changes.outputs.publish == 'true' && vars.AMO_ADDON_ID != ''
     name: Publish Firefox Add-ons release
     runs-on: ubuntu-latest
     environment: firefox-addons
@@ -246,7 +247,8 @@ jobs:
 
   publish-edge:
     needs: changes
-    if: needs.changes.outputs.publish == 'true'
+    # Skipped until the store is set up: the first submission is manual.
+    if: needs.changes.outputs.publish == 'true' && vars.EDGE_PRODUCT_ID != ''
     name: Publish Microsoft Edge Add-ons release
     runs-on: ubuntu-latest
     environment: edge-addons
@@ -267,8 +269,6 @@ jobs:
       - run: {{PM_CI}}
       - run: {{PM_RUN}} check-version
       - run: {{PM_RUN}} package
-      - name: Verify package contents
-        run: bash scripts/verify-package.sh
       - name: Submit to Microsoft Edge Add-ons
         env:
           EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}

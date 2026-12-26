@@ -189,6 +189,17 @@ describe('should-publish CLI', () => {
     expect(localThis.stdout).toContain('publish=false\n');
   });
 
+  it('fails when there is no manifest at the repository root', () => {
+    expect(() =>
+      withRepository((root) => {
+        git(root, 'rm', '--quiet', 'manifest.json');
+        git(root, 'commit', '--quiet', '-m', 'manifest lives elsewhere');
+
+        return runCli(root, mergePullRequest(root, 'src/panel.js', 'v2\n'));
+      })
+    ).toThrow(/manifest\.json/);
+  });
+
   it('requires both revisions', () => {
     const localThis = { stderr: undefined };
 

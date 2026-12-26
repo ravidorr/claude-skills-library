@@ -3,17 +3,17 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { test } from "vitest";
 
 import {
   validateSecurityPolicyFiles,
   validateSecurityPolicyVersion,
-} from "./validate-security-policy-version.mjs";
+} from "../scripts/validate-security-policy-version.mjs";
 
 const supportedStatus = String.fromCodePoint(0x2713);
 const validatorPath = fileURLToPath(
-  new URL("./validate-security-policy-version.mjs", import.meta.url),
+  new URL("../scripts/validate-security-policy-version.mjs", import.meta.url),
 );
 const policyFor = (version) => `## Supported Versions
 
