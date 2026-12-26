@@ -1,9 +1,9 @@
 ---
 name: github-project-setup
-version: 1.2.0
+version: 1.2.1
 description: Scaffolds a new GitHub project or audits and updates an existing one to the standard baseline (editorconfig, llms.txt, Husky hooks, .github workflows, .npmrc, .nvmrc, strict linters, design system, agent and policy docs). Use when the user wants to create a new repo or project, bootstrap or scaffold a project, set up a GitHub project, or bring an existing project up to standard. Trigger phrases - "new GitHub project", "create a new project", "bootstrap a repo", "set up project standards", "update my project to the standard", "audit project setup". Supports web apps, static sites, Chrome extensions, Node libraries, and CLI or backend services. Do NOT use for ordinary feature work in a project that is already set up.
 metadata:
-  version: 1.2.0
+  version: 1.2.1
 ---
 
 # GitHub Project Setup
@@ -53,7 +53,7 @@ This skill ships templates (`assets/`), rules (`references/`), and a verifier (`
 3. Other agents' skill folders: `~/.cursor/skills/github-project-setup`, `~/.codex/skills/github-project-setup`, `~/.agents/skills/github-project-setup`.
 4. A clone of the skill repository, if the user has published one: `gh repo clone <owner>/<skills-repo> /tmp/github-project-setup-skill` (ask the user for the repo; never guess it).
 
-All `assets/...`, `references/...`, and `scripts/...` paths below are relative to `SKILL_DIR`. If the sandbox cannot read outside the project, ask the user to copy the folder into the project (`cp -R ~/.claude/skills/github-project-setup .claude/skills/`) or to grant read access, then continue. The skill ships `scripts/install-into-project.sh <project-dir>`, which copies it into the project's `.claude/skills/` and git-excludes the copy so it is never committed.
+All `assets/...`, `references/...`, and `scripts/...` paths below are relative to `SKILL_DIR`. If the sandbox cannot read outside the project, ask the user to copy the folder into the project (`cp -RL ~/.claude/skills/github-project-setup .claude/skills/`) or to grant read access, then continue. The skill ships `scripts/install-into-project.sh <project-dir>`, which copies it into the project's `.claude/skills/` and git-excludes the copy so it is never committed.
 
 If none is found: do not improvise or recreate the templates from memory. Stop and tell the user exactly which paths were checked and the two ways to fix it (copy the folder into the project, or publish it to a private GitHub repo and give you the name). This is the only place a missing file may stop the run.
 

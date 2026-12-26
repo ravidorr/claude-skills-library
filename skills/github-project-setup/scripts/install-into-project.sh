@@ -3,7 +3,8 @@
 # Usage: install-into-project.sh <project-dir>
 # The copy is excluded from git locally (.git/info/exclude), so it is never committed or pushed.
 set -euo pipefail
-src="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# -P: the installed skill can be a link to a clone, and the project needs the files, not the link.
+src="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 dest="${1:?usage: install-into-project.sh <project-dir>}"
 [ -d "$dest" ] || { echo "no such directory: $dest" >&2; exit 2; }
 mkdir -p "$dest/.claude/skills"
