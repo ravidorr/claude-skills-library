@@ -36,7 +36,7 @@ Add `check-version` to the `quality` job in `ci.yml` and to `.husky/pre-push`, s
 
 ## Version bumps
 
-`check-release.mjs` also requires a bump for `manifest.json`, `icons/` and `design-system/`. In `AGENTS.md` and `CONTRIBUTING.md`, add those paths to the list of changes that need a version bump. A bump updates `package.json`, `manifest.json`, the supported version row in `SECURITY.md`, `CHANGELOG.md` and the version history in `CHROMEWEBSTORE.md`.
+For an extension, `check-release.mjs` also requires a bump for `icons/` and `design-system/`. In `AGENTS.md` and `CONTRIBUTING.md`, add those two paths to the list of changes that need a version bump. A bump updates `package.json`, `manifest.json`, the supported version row in `SECURITY.md`, `CHANGELOG.md` and the version history in `CHROMEWEBSTORE.md`.
 
 ## ESLint
 

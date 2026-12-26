@@ -1,15 +1,40 @@
+// Release policy gate: one SemVer bump per PR and a matching CHANGELOG entry.
+//
+// Modes (run from the repository root):
+//   BASE_REF=<ref> node scripts/check-release.mjs       version and changelog gate
+//   node scripts/check-release.mjs --extract-release-notes <version>   writes release-notes.md
+//   node scripts/check-release.mjs --tag <tag>          validates a release tag against package.json
+//
+// Gate rules:
+//   - It only applies when release-relevant files changed: package.json, tsconfig.json, manifest.json,
+//     or files under src/, lib/, bin/, app/, extension/. Extend with RELEASE_TRIGGER_PATHS
+//     (comma-separated path prefixes). A browser extension also counts icons/ and design-system/.
+//   - An all-zero BASE_REF (first push of a branch) is skipped: there is nothing to compare against.
+//   - When the base ref has no package.json (the very first baseline PR), only the changelog entry
+//     for the current version is required.
+//
+// It runs in pre-push and as a required CI gate (CI is authoritative).
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import semver from 'semver';
 
-const RELEASE_TRIGGER_ROOT_FILES = new Set(['package.json', 'tsconfig.json']);
-// A browser extension also ships these, and the stores reject a version they already have.
-const EXTENSION_TRIGGER_PATHS = ['manifest.json', 'icons/', 'design-system/'];
+const RELEASE_TRIGGER_ROOT_FILES = new Set([
+  'package.json',
+  'tsconfig.json',
+  'manifest.json'
+]);
+const RELEASE_TRIGGER_DIRS = ['src/', 'lib/', 'bin/', 'app/', 'extension/'];
 
-function compareSemver(left, right) {
-  return semver.compare(left, right);
+function envTriggerPaths() {
+  return (process.env.RELEASE_TRIGGER_PATHS ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
 }
+
+// A browser extension also ships these, and the stores reject a version they already have.
+const EXTENSION_TRIGGER_PATHS = ['icons/', 'design-system/'];
 
 export function extractChangelogNotes(changelog, version) {
   const headerPrefix = `## [${version}]`;
@@ -18,7 +43,7 @@ export function extractChangelogNotes(changelog, version) {
   const notes = [];
 
   for (const line of lines) {
-    if (line.startsWith('## [')) {
+    if (line.startsWith('## ')) {
       if (collecting) {
         break;
       }
@@ -30,7 +55,8 @@ export function extractChangelogNotes(changelog, version) {
       continue;
     }
 
-    if (collecting) {
+    // Link reference definitions such as "[1.2.3]: https://..." are not release notes.
+    if (collecting && !/^\[[^\]]+\]:/.test(line)) {
       notes.push(line);
     }
   }
@@ -43,8 +69,16 @@ function assertChangelogContainsVersion(changelog, version) {
     throw new Error(`CHANGELOG.md must contain a section for ${version}`);
   }
 
-  if (!extractChangelogNotes(changelog, version).trim()) {
+  const notes = extractChangelogNotes(changelog, version);
+
+  if (!notes.trim()) {
     throw new Error(`CHANGELOG.md section for ${version} must not be empty`);
+  }
+
+  if (!/^\s*[-*]\s+\S/m.test(notes)) {
+    throw new Error(
+      `CHANGELOG.md section for ${version} must contain at least one bullet`
+    );
   }
 }
 
@@ -53,17 +87,23 @@ export function validateRelease(baseVersion, currentVersion, changelog) {
     throw new Error('package version must change');
   }
 
-  if (compareSemver(currentVersion, baseVersion) <= 0) {
+  if (semver.compare(currentVersion, baseVersion) <= 0) {
     throw new Error('package version must increase');
   }
 
   assertChangelogContainsVersion(changelog, currentVersion);
 }
 
-export function requiresRelease(changedFiles, { extension = false } = {}) {
+export function requiresRelease(
+  changedFiles,
+  { extension = false, extraPaths = envTriggerPaths() } = {}
+) {
   return changedFiles.some(
-    (file) => RELEASE_TRIGGER_ROOT_FILES.has(file) || file.startsWith('src/')
-      || (extension && EXTENSION_TRIGGER_PATHS.some((path) => file === path || file.startsWith(path)))
+    (file) =>
+      RELEASE_TRIGGER_ROOT_FILES.has(file) ||
+      RELEASE_TRIGGER_DIRS.some((dir) => file.startsWith(dir)) ||
+      extraPaths.some((prefix) => file.startsWith(prefix)) ||
+      (extension && EXTENSION_TRIGGER_PATHS.some((path) => file.startsWith(path)))
   );
 }
 
@@ -102,32 +142,30 @@ export function validateTaggedRelease({
   assertReleaseNotesPresent(releaseNotes);
 }
 
+// Returns the package.json version at ref, or null when the ref has no package.json.
+// A ref that does not exist is an error: fetch it instead of silently skipping the gate.
 function readPackageVersion(ref) {
   try {
-    const packageJson = execFileSync('git', ['show', `${ref}:package.json`], {
-      encoding: 'utf8'
+    execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
+      stdio: 'ignore'
     });
-
-    return JSON.parse(packageJson).version;
-  } catch (error) {
-    try {
-      execFileSync('git', ['cat-file', '-e', `${ref}^{commit}`], {
-        stdio: 'ignore'
-      });
-    } catch {
-      throw error;
-    }
-
-    try {
-      execFileSync('git', ['cat-file', '-e', `${ref}:package.json`], {
-        stdio: 'ignore'
-      });
-    } catch {
-      return undefined;
-    }
-
-    throw error;
+  } catch {
+    throw new Error(`base ref ${ref} does not exist; run "git fetch origin" first`);
   }
+
+  try {
+    execFileSync('git', ['cat-file', '-e', `${ref}:package.json`], {
+      stdio: 'ignore'
+    });
+  } catch {
+    return null;
+  }
+
+  const packageJson = execFileSync('git', ['show', `${ref}:package.json`], {
+    encoding: 'utf8'
+  });
+
+  return JSON.parse(packageJson).version;
 }
 
 function readChangedFiles(baseRef) {
@@ -162,12 +200,16 @@ export function runReleaseGate({
   }
 
   const baseVersion = readBasePackageVersion(baseRef);
+  const currentVersion = readCurrentPackageJson().version;
+  const changelog = readChangelog();
 
-  if (baseVersion === undefined) {
+  if (baseVersion === null || baseVersion === undefined) {
+    // First baseline PR: the base has no package.json, so only the changelog entry can be checked.
+    assertChangelogContainsVersion(changelog, currentVersion);
     return;
   }
 
-  validateRelease(baseVersion, readCurrentPackageJson().version, readChangelog());
+  validateRelease(baseVersion, currentVersion, changelog);
 }
 
 function runExtractReleaseNotes(version) {
@@ -216,9 +258,10 @@ function main() {
   runReleaseGate({ baseRef: process.env.BASE_REF });
 }
 
+// Compare real paths: argv[1] keeps symlinks (for example /tmp on macOS) but import.meta.url does not.
 if (
   process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
+  realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   main();
 }

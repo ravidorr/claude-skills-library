@@ -24,4 +24,4 @@ nvm install && nvm use
 
 ## Release policy
 
-When a PR or push to `main` changes `package.json`, `tsconfig.json`, or files under `src/`, CI runs the release gate: the package version must increase (SemVer) and `CHANGELOG.md` must have a non-empty section for that version. PRs that only touch docs, tests, workflows, or tooling do not need a bump. Tagged releases (`vX.Y.Z`) must match `package.json` and have non-empty notes extracted from the changelog.
+When a PR or push to `main` changes `package.json`, `tsconfig.json`, `manifest.json`, or files under `src/`, `lib/`, `bin/`, `app/`, or `extension/`, CI runs the release gate: the package version must increase (SemVer) and `CHANGELOG.md` must have a section for that version with at least one bullet. PRs that only touch docs, tests, workflows, or tooling do not need a bump. Tagged releases (`vX.Y.Z`) must match `package.json` and have non-empty notes extracted from the changelog.

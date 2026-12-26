@@ -1,5 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,11 +35,11 @@ function writeReleaseFixture(root, { version, changelog, releaseNotes }) {
   writeFileSync(join(root, 'release-notes.md'), releaseNotes);
 }
 
-function runCheckReleaseCli(root, cliArgs, environment = {}) {
+function runCheckReleaseCli(root, cliArgs, options = {}) {
   try {
-    execFileSync(process.execPath, [scriptPath, ...cliArgs], {
+    execFileSync(process.execPath, [options.script ?? scriptPath, ...cliArgs], {
       cwd: root,
-      env: { ...process.env, ...environment },
+      env: { ...process.env, ...options.env },
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe']
     });
@@ -167,16 +174,87 @@ describe('check-release CLI --extract-release-notes integration', () => {
   });
 });
 
+function git(root, ...gitArgs) {
+  execFileSync(
+    'git',
+    ['-c', 'user.name=test', '-c', 'user.email=test@example.com', ...gitArgs],
+    { cwd: root, stdio: 'ignore' }
+  );
+}
+
+describe('check-release CLI gate', () => {
+  it('runs through a symlinked script path instead of silently doing nothing', () => {
+    const localThis = { result: undefined };
+
+    localThis.result = withTempDir((root) => {
+      const linkedScripts = join(root, 'linked-scripts');
+      symlinkSync(join(repoRoot, 'scripts'), linkedScripts);
+
+      return runCheckReleaseCli(root, ['--tag'], {
+        script: join(linkedScripts, 'check-release.mjs')
+      });
+    });
+
+    expect(localThis.result.ok).toBe(false);
+    expect(localThis.result.stderr).toContain('tag name is required');
+  });
+
+  it('passes the first baseline PR when the base has no package.json', () => {
+    const localThis = { result: undefined };
+
+    localThis.result = withTempDir((root) => {
+      git(root, 'init', '-b', 'main');
+      writeFileSync(join(root, 'README.md'), '# demo\n');
+      git(root, 'add', '.');
+      git(root, 'commit', '-m', 'initial');
+      git(root, 'checkout', '-b', 'chore/project-baseline');
+      mkdirSync(join(root, 'src'));
+      writeFileSync(join(root, 'src/index.ts'), 'export {};\n');
+      writeFileSync(
+        join(root, 'package.json'),
+        `${JSON.stringify({ version: '0.1.0' })}\n`
+      );
+      writeFileSync(
+        join(root, 'CHANGELOG.md'),
+        '## [0.1.0] - 2026-10-09\n\n- Initial release.\n'
+      );
+      git(root, 'add', '.');
+      git(root, 'commit', '-m', 'baseline');
+
+      return runCheckReleaseCli(root, [], { env: { BASE_REF: 'main' } });
+    });
+
+    expect(localThis.result.ok).toBe(true);
+  });
+});
+
 describe('check-release CLI base manifest handling', () => {
-  it('skips release validation when the base branch has no package manifest', () => {
+  it('accepts a baseline with a changelog entry when the base branch has no package manifest', () => {
     const localThis = { result: undefined };
 
     localThis.result = withTempDir((root) => {
       createInitialReleaseFixture(root);
 
-      return runCheckReleaseCli(root, [], { BASE_REF: 'main' });
+      return runCheckReleaseCli(root, [], { env: { BASE_REF: 'main' } });
     });
 
     expect(localThis.result.ok).toBe(true);
+  });
+
+  it('fails loudly when the base ref does not exist', () => {
+    const localThis = { result: undefined };
+
+    localThis.result = withTempDir((root) => {
+      git(root, 'init', '-b', 'main');
+      writeFileSync(join(root, 'package.json'), '{"version":"0.1.0"}\n');
+      git(root, 'add', '.');
+      git(root, 'commit', '-m', 'initial');
+
+      return runCheckReleaseCli(root, [], {
+        env: { BASE_REF: 'origin/does-not-exist' }
+      });
+    });
+
+    expect(localThis.result.ok).toBe(false);
   });
 });
