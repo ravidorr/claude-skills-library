@@ -144,7 +144,7 @@ describe('requiresRelease', () => {
 });
 
 describe('extension release paths', () => {
-  it.each(['manifest.json', 'icons/icon16.png', 'design-system/tokens.css'])('requires a release for %s', (file) => {
+  it.each(['icons/icon16.png', 'design-system/tokens.css'])('requires a release for %s', (file) => {
     expect(requiresRelease([file], { extension: true })).toBe(true);
     expect(requiresRelease([file])).toBe(false);
   });
@@ -273,32 +273,6 @@ describe('runReleaseGate', () => {
     expect(localThis.baseVersionCalls).toBe(0);
   });
 
-  it('skips validation when the base branch has no package manifest', () => {
-    const localThis = {
-      packageJsonReads: 0,
-      changelogReads: 0,
-      result: undefined
-    };
-
-    localThis.result = runReleaseGate({
-      baseRef: 'origin/main',
-      readDiffFiles: () => ['package.json', 'src/index.ts'],
-      readBasePackageVersion: () => undefined,
-      readCurrentPackageJson: () => {
-        localThis.packageJsonReads += 1;
-        return { version: '0.1.0' };
-      },
-      readChangelog: () => {
-        localThis.changelogReads += 1;
-        return '## [0.1.0] - 2026-10-12\n\n- Initial release.\n';
-      }
-    });
-
-    expect(localThis.result).toBeUndefined();
-    expect(localThis.packageJsonReads).toBe(0);
-    expect(localThis.changelogReads).toBe(0);
-  });
-
   it('validates release metadata when package.json changes', () => {
     const localThis = {
       baseRefUsed: undefined,
@@ -344,5 +318,83 @@ describe('runReleaseGate', () => {
         readChangelog: () => localThis.changelog
       })
     ).toThrow('package version must change');
+  });
+});
+
+describe('changelog notes', () => {
+  it('rejects a bullet with no text', () => {
+    expect(() =>
+      validateRelease('0.1.0', '0.1.1', '## [0.1.1] - 2026-10-09\n\n-\n\n### Added\n')
+    ).toThrow('at least one bullet');
+  });
+
+  it('requires at least one bullet in the version section', () => {
+    expect(() =>
+      validateRelease('0.1.0', '0.1.1', '## [0.1.1] - 2026-10-09\n\n### Added\n')
+    ).toThrow('at least one bullet');
+  });
+
+  it('does not swallow the next heading or link references into the notes', () => {
+    const localThis = {
+      changelog:
+        '## [0.1.1] - 2026-10-09\n\n- Fixed it.\n\n## Unreleased\n\n- Pending.\n\n[0.1.1]: https://example.com\n'
+    };
+
+    expect(extractChangelogNotes(localThis.changelog, '0.1.1').trim()).toBe(
+      '- Fixed it.'
+    );
+  });
+
+  it('ignores link references when checking a last section for content', () => {
+    expect(() =>
+      validateRelease(
+        '0.1.0',
+        '0.1.1',
+        '## [0.1.1] - 2026-10-09\n\n[0.1.1]: https://example.com\n'
+      )
+    ).toThrow('must not be empty');
+  });
+});
+
+describe('requiresRelease trigger paths', () => {
+  it('triggers on lib/, bin/, app/, extension/ and manifest.json', () => {
+    expect(requiresRelease(['lib/a.js'], { extraPaths: [] })).toBe(true);
+    expect(requiresRelease(['bin/cli.js'], { extraPaths: [] })).toBe(true);
+    expect(requiresRelease(['app/page.tsx'], { extraPaths: [] })).toBe(true);
+    expect(requiresRelease(['extension/popup.html'], { extraPaths: [] })).toBe(true);
+    expect(requiresRelease(['manifest.json'], { extraPaths: [] })).toBe(true);
+  });
+
+  it('honors extra trigger path prefixes', () => {
+    expect(requiresRelease(['services/api.ts'], { extraPaths: [] })).toBe(false);
+    expect(requiresRelease(['services/api.ts'], { extraPaths: ['services/'] })).toBe(true);
+  });
+});
+
+describe('runReleaseGate without a base package.json', () => {
+  it('only checks the changelog for the current version', () => {
+    const localThis = { result: undefined };
+
+    localThis.result = runReleaseGate({
+      baseRef: 'origin/main',
+      readDiffFiles: () => ['package.json'],
+      readBasePackageVersion: () => null,
+      readCurrentPackageJson: () => ({ version: '0.1.0' }),
+      readChangelog: () => '## [0.1.0] - 2026-10-09\n\n- Initial release.\n'
+    });
+
+    expect(localThis.result).toBeUndefined();
+  });
+
+  it('still requires the changelog entry', () => {
+    expect(() =>
+      runReleaseGate({
+        baseRef: 'origin/main',
+        readDiffFiles: () => ['package.json'],
+        readBasePackageVersion: () => null,
+        readCurrentPackageJson: () => ({ version: '0.1.0' }),
+        readChangelog: () => '# Changelog\n'
+      })
+    ).toThrow('must contain a section for 0.1.0');
   });
 });

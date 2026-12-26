@@ -1,9 +1,9 @@
 ---
 name: github-project-setup
-version: 1.1.0
+version: 1.2.0
 description: Scaffolds a new GitHub project or audits and updates an existing one to the standard baseline (editorconfig, llms.txt, Husky hooks, .github workflows, .npmrc, .nvmrc, strict linters, design system, agent and policy docs). Use when the user wants to create a new repo or project, bootstrap or scaffold a project, set up a GitHub project, or bring an existing project up to standard. Trigger phrases - "new GitHub project", "create a new project", "bootstrap a repo", "set up project standards", "update my project to the standard", "audit project setup". Supports web apps, static sites, Chrome extensions, Node libraries, and CLI or backend services. Do NOT use for ordinary feature work in a project that is already set up.
 metadata:
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # GitHub Project Setup
@@ -28,7 +28,7 @@ Create a new GitHub project, or audit and update an existing one, so it carries 
   - The Lighthouse job is removed for non-web projects.
 - **Owner validation:** the owner must be exactly the `gh` login or an org the user belongs to. Check `gh api user -q .login` and `gh api user/orgs -q '.[].login'`; a near-miss of the login (one character off) is a typo to fix, not a new account to attempt.
 - **Template fidelity.** Copy templates from `assets/` verbatim and only fill placeholders. Do not substitute weaker or different content: ESLint must keep `strictTypeChecked`, `.npmrc` must keep `registry` and `engine-strict` and must not add `fund=false` or `audit=false`, `CLAUDE.md` must use `@AGENTS.md`, `llms.txt` keeps its description line and sections, `pre-push` and `ci.yml` must call `scripts/check-release.mjs`. Adding to a template is fine; removing or weakening is not (ask first). The test run you review later is judged against these.
-- **Read `references/tooling.md` "Lessons from the first test repo" before generating CI, release, and release-gate files.** Key points: the release gate is file-based (only `package.json`, `tsconfig.json`, `src/**` demand a bump), `semver` and tests ship with the gate script, pin the latest GitHub Actions majors looked up at generation time, keep `typescript` below 7 for ts-jest, and run `typecheck` in CI, release, and pre-push.
+- **Read `references/tooling.md` "Lessons from the first test repo" before generating CI, release, and release-gate files.** Key points: the release gate is file-based (only `package.json`, `tsconfig.json`, `manifest.json`, `src/`, `lib/`, `bin/`, `app/`, `extension/` demand a bump), `semver` and tests ship with the gate script, pin the latest GitHub Actions majors looked up at generation time, keep `typescript` below 7 for ts-jest, and run `typecheck` in CI, release, and pre-push.
 - **Linters are mandatory for every project:** ESLint (JS/TS), Stylelint (CSS), html-validate (HTML), and markdownlint-cli2 (Markdown) are always installed, configured, wired into `lint` and lint-staged, even if a file type does not exist yet. Prettier may be added but never replaces them.
 - **Visibility is explicit.** Always pass `--private` or `--public` to `gh repo create` per the user's answer (there is no default: always ask) and read the visibility back with `gh repo view --json visibility` before reporting. Repos created public by accident must be flagged immediately.
 - **Public repos get the full Advanced Security set** (see `references/github-setup.md` step 4); do not report a public repo complete until `verify-baseline.sh` shows them all `ok`.

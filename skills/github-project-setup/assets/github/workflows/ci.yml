@@ -52,7 +52,7 @@ jobs:
       - name: Dependency audit (dev tooling, informational)
         continue-on-error: true
         run: {{PM}} audit --audit-level=high
-      # Only enforced when release-relevant files change (package.json, tsconfig.json, src/**), see scripts/check-release.mjs.
+      # Only enforced when release-relevant files change (listed at the top of the script), see scripts/check-release.mjs.
       # Dependabot PRs for actions never carry a release bump or changelog entry.
       - name: Version and changelog gate
         if: github.actor != 'dependabot[bot]'
