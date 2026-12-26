@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
   mkdirSync,
+  lstatSync,
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -106,6 +108,23 @@ test('baseline verification rejects repositories without a main ref', () => {
     const result = runVerifier(root);
 
     assertVerifierCheck(result, 'FAIL', 'default branch is main');
+  });
+});
+
+test('installing through a link to the skill copies the files, not the link', () => {
+  withTempDir((root) => {
+    const linkedSkill = join(root, 'linked-skill');
+    const project = join(root, 'project');
+
+    mkdirSync(project);
+    symlinkSync(skillDirectory, linkedSkill);
+    execFileSync('bash', [join(linkedSkill, 'scripts/install-into-project.sh'), project], {
+      stdio: 'ignore'
+    });
+    const installed = join(project, '.claude', 'skills', 'github-project-setup');
+
+    assert.equal(lstatSync(installed).isSymbolicLink(), false);
+    assert.ok(readFileSync(join(installed, 'SKILL.md'), 'utf8').length > 0);
   });
 });
 
