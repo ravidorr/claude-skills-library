@@ -4,6 +4,8 @@ import { pathToFileURL } from 'node:url';
 import semver from 'semver';
 
 const RELEASE_TRIGGER_ROOT_FILES = new Set(['package.json', 'tsconfig.json']);
+// A browser extension also ships these, and the stores reject a version they already have.
+const EXTENSION_TRIGGER_PATHS = ['manifest.json', 'icons/', 'design-system/'];
 
 function compareSemver(left, right) {
   return semver.compare(left, right);
@@ -58,10 +60,19 @@ export function validateRelease(baseVersion, currentVersion, changelog) {
   assertChangelogContainsVersion(changelog, currentVersion);
 }
 
-export function requiresRelease(changedFiles) {
+export function requiresRelease(changedFiles, { extension = false } = {}) {
   return changedFiles.some(
     (file) => RELEASE_TRIGGER_ROOT_FILES.has(file) || file.startsWith('src/')
+      || (extension && EXTENSION_TRIGGER_PATHS.some((path) => file === path || file.startsWith(path)))
   );
+}
+
+export function isBrowserExtension(manifestPath = 'manifest.json') {
+  try {
+    return 'manifest_version' in JSON.parse(readFileSync(manifestPath, 'utf8'));
+  } catch {
+    return false;
+  }
 }
 
 export function assertTagMatchesPackageVersion(tagName, packageVersion) {
@@ -132,6 +143,7 @@ export function runReleaseGate({
   baseRef,
   readBasePackageVersion = readPackageVersion,
   readDiffFiles = readChangedFiles,
+  readIsExtension = isBrowserExtension,
   readCurrentPackageJson = () =>
     JSON.parse(readFileSync('package.json', 'utf8')),
   readChangelog = () => readFileSync('CHANGELOG.md', 'utf8')
@@ -145,7 +157,7 @@ export function runReleaseGate({
     return;
   }
 
-  if (!requiresRelease(readDiffFiles(baseRef))) {
+  if (!requiresRelease(readDiffFiles(baseRef), { extension: readIsExtension() })) {
     return;
   }
 

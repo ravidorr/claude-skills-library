@@ -14,6 +14,7 @@ Everything in the always-set plus `robots.txt`, `sitemap.xml` (if public), `ligh
 - `PRIVACY.md` must be accurate: list every permission and what data it touches (required for store review).
 - Design system covers popup/options UI. html-validate applies to popup/options HTML.
 - Add `chrome-types` dev dependency and the `webextensions` ESLint globals.
+- Add store publishing, the store listing doc, the no-emoji and no-em-dash ESLint plugins and the security policy version check: see `chrome-extension.md`.
 
 ## Node library / package
 
