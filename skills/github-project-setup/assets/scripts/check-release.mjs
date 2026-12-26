@@ -75,7 +75,7 @@ function assertChangelogContainsVersion(changelog, version) {
     throw new Error(`CHANGELOG.md section for ${version} must not be empty`);
   }
 
-  if (!/^\s*[-*]\s+\S/m.test(notes)) {
+  if (!/^[ \t]*[-*][ \t]+\S/m.test(notes)) {
     throw new Error(
       `CHANGELOG.md section for ${version} must contain at least one bullet`
     );
@@ -142,9 +142,8 @@ export function validateTaggedRelease({
   assertReleaseNotesPresent(releaseNotes);
 }
 
-// Returns the package.json version at ref, or null when the ref has no package.json.
 // A ref that does not exist is an error: fetch it instead of silently skipping the gate.
-function readPackageVersion(ref) {
+function assertRefExists(ref) {
   try {
     execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
       stdio: 'ignore'
@@ -152,7 +151,10 @@ function readPackageVersion(ref) {
   } catch {
     throw new Error(`base ref ${ref} does not exist; run "git fetch origin" first`);
   }
+}
 
+// Returns the package.json version at ref, or null when the ref has no package.json.
+function readPackageVersion(ref) {
   try {
     execFileSync('git', ['cat-file', '-e', `${ref}:package.json`], {
       stdio: 'ignore'
@@ -169,6 +171,8 @@ function readPackageVersion(ref) {
 }
 
 function readChangedFiles(baseRef) {
+  assertRefExists(baseRef);
+
   return execFileSync('git', ['diff', '--name-only', `${baseRef}...HEAD`], {
     encoding: 'utf8'
   })

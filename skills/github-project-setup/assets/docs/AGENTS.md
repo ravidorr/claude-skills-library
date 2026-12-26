@@ -21,7 +21,7 @@ Canonical instructions for AI coding agents. `CLAUDE.md` and `GEMINI.md` point h
 - Linters are strict (ESLint, Stylelint, html-validate, markdownlint). Do not weaken rules to pass.
 - UI work uses the tokens and components in `/design-system`. No hard-coded colors or spacing.
 - Pin Node via `.nvmrc`; package manager is `{{PM}}`. Keep the lockfile committed.
-- PRs that change `src/`, `package.json`, or `tsconfig.json` update `CHANGELOG.md` and bump the version (one SemVer bump per PR). Docs-only, test-only, and tooling-only PRs do not.
+- PRs that change `package.json`, `tsconfig.json`, `manifest.json`, or files under `src/`, `lib/`, `bin/`, `app/`, or `extension/` update `CHANGELOG.md` and bump the version (one SemVer bump per PR). Docs-only, test-only, and tooling-only PRs do not.
 - Track open work in `TODO.md`.
 
 ## Layout

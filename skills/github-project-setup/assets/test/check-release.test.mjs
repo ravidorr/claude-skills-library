@@ -322,6 +322,12 @@ describe('runReleaseGate', () => {
 });
 
 describe('changelog notes', () => {
+  it('rejects a bullet with no text', () => {
+    expect(() =>
+      validateRelease('0.1.0', '0.1.1', '## [0.1.1] - 2026-10-09\n\n-\n\n### Added\n')
+    ).toThrow('at least one bullet');
+  });
+
   it('requires at least one bullet in the version section', () => {
     expect(() =>
       validateRelease('0.1.0', '0.1.1', '## [0.1.1] - 2026-10-09\n\n### Added\n')
