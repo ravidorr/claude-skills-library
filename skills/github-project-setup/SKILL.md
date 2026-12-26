@@ -1,9 +1,9 @@
 ---
 name: github-project-setup
-version: 1.2.1
+version: 1.2.2
 description: Scaffolds a new GitHub project or audits and updates an existing one to the standard baseline (editorconfig, llms.txt, Husky hooks, .github workflows, .npmrc, .nvmrc, strict linters, design system, agent and policy docs). Use when the user wants to create a new repo or project, bootstrap or scaffold a project, set up a GitHub project, or bring an existing project up to standard. Trigger phrases - "new GitHub project", "create a new project", "bootstrap a repo", "set up project standards", "update my project to the standard", "audit project setup". Supports web apps, static sites, Chrome extensions, Node libraries, and CLI or backend services. Do NOT use for ordinary feature work in a project that is already set up.
 metadata:
-  version: 1.2.1
+  version: 1.2.2
 ---
 
 # GitHub Project Setup

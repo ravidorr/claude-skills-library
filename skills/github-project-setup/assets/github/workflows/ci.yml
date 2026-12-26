@@ -46,6 +46,8 @@ jobs:
         with:
           name: coverage
           path: coverage
+      # Browser extensions define check-version (package.json and manifest.json must agree); a no-op elsewhere.
+      - run: {{PM_RUN}} --if-present check-version
       - run: {{PM_RUN}} build --if-present
       - name: Dependency audit (production, blocking)
         run: {{PM}} audit --omit=dev --audit-level=high

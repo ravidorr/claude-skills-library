@@ -10,5 +10,7 @@ done
 # Branch-wide checks. CI re-enforces all of these (hooks can be bypassed client-side).
 {{PM_RUN}} lint
 {{PM_RUN}} typecheck
+# Browser extensions define check-version; a no-op elsewhere.
+{{PM_RUN}} --if-present check-version
 {{PM_RUN}} test:coverage
 BASE_REF=origin/main node scripts/check-release.mjs

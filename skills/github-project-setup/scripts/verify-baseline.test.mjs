@@ -137,6 +137,9 @@ test('extension files are required only when there is an extension manifest', ()
     assertVerifierCheck(runVerifier(root), 'ok', 'extension file CHROMEWEBSTORE.md');
     assert.match(runVerifier(root).stdout, /info\s+no publish-stores\.yml/);
     assertVerifierCheck(runVerifier(root), 'FAIL', 'CI runs check-version');
+    assertVerifierCheck(runVerifier(root), 'FAIL', 'package.json defines check-version');
+    writeFileSync(join(root, 'package.json'), '{"scripts":{"check-version":"node x.mjs"}}\n');
+    assertVerifierCheck(runVerifier(root), 'ok', 'package.json defines check-version');
   });
 });
 

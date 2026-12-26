@@ -32,7 +32,7 @@ Keep `shippedDirectories` in `scripts/should-publish.mjs` in step with what the 
 
 ## CI and hooks
 
-Add `check-version` to the `quality` job in `ci.yml` and to `.husky/pre-push`, so a version mismatch fails before merge.
+The `quality` job in `ci.yml` and `.husky/pre-push` already run `check-version` when `package.json` defines it, so a version mismatch fails before merge.
 
 ## Version bumps
 
