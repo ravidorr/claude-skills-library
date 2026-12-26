@@ -4,9 +4,9 @@ Placeholders: `{{PROJECT_NAME}}`, `{{PROJECT_DESCRIPTION}}`, `{{PM}}` (npm|pnpm)
 
 `{{TICKET_RULES}}` in `AGENTS.md` (and the matching text in `CONTRIBUTING.md`, `commit-msg`, and `PULL_REQUEST_TEMPLATE.md`):
 
-- Jira: two bullets, "Commit subjects start with the Jira key: `{{JIRA_PREFIX}}-123 - Message`." and "Open PRs as drafts. Title: `<JIRA-KEY> - <ticket title>`. Description: short intro, bullets, end with `[Jira](<url>)`."
-- No Jira: one bullet, exactly "This repository uses GitHub issues for ticketing." Do not require an issue for every PR. Drop the Jira-key check from `commit-msg` and the `[Jira]` line from the PR template (add `Closes #<issue>` only when the PR resolves an issue; PRs without an issue are fine). Never write "no ticket-system conventions".
-- No Jira also means: use `assets/husky/commit-msg.no-jira` instead of `commit-msg`, `assets/github/PULL_REQUEST_TEMPLATE.no-jira.md` instead of `PULL_REQUEST_TEMPLATE.md`, and edit the two Jira lines in `CONTRIBUTING.md` (commit subjects at least 15 characters; a draft PR links an issue with `Closes #<issue>` only when it resolves one).
+- Jira: two bullets, "Commit subjects start with the Jira key: `{{JIRA_PREFIX}}-123 - Message`." and "Open PRs ready for review, not as drafts. Title: `<JIRA-KEY> - <ticket title>`. Description: short intro, bullets, end with `[Jira](<url>)`."
+- No Jira (default): two bullets, "Open PRs ready for review, not as drafts." and, exactly, "This repository uses GitHub issues for ticketing." Do not require an issue for every PR. Drop the Jira-key check from `commit-msg` and the `[Jira]` line from the PR template (add `Closes #<issue>` only when the PR resolves an issue; PRs without an issue are fine). Never write "no ticket-system conventions".
+- No Jira also means: use `assets/husky/commit-msg.no-jira` instead of `commit-msg`, `assets/github/PULL_REQUEST_TEMPLATE.no-jira.md` instead of `PULL_REQUEST_TEMPLATE.md`, and edit the two Jira lines in `CONTRIBUTING.md` (commit subjects at least 15 characters; a PR links an issue with `Closes #<issue>` only when it resolves one).
 - Private (unpublished) packages: delete the `npm publish --provenance` step and `id-token: write` from `release.yml`; keep them only when `package.json` has `private: false`.
 - No-UI projects: in `AGENTS.md` replace the UI-tokens rule with "There is no UI. `/design-system` is a placeholder (see `design-system/README.md`).", the layout line with "`design-system/` - placeholder (no UI)", and in `CONTRIBUTING.md` replace the UI rule likewise.
 - Privacy must not contradict itself: when no data is collected, say so in every section and state there are no third parties and no network calls.
@@ -47,5 +47,6 @@ Note: `ci.yml` and `release.yml` use GitHub `${{ ... }}` expressions. Replace on
 | `design-system-no-ui/README.md` | `design-system/README.md` (projects with no UI; never skip the directory) |
 
 `LICENSE`: generate from `references/licenses.md`.
+Chrome extensions: also follow `references/chrome-extension.md`.
 `.gitignore`: `node_modules/`, `dist/`, `coverage/`, `.lighthouseci/`, `.env*` (except `.env.example`), `.DS_Store`.
 `tsconfig.json`: `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`, `noImplicitOverride: true`, `moduleResolution: "bundler"` (or `nodenext` for Node libs/CLIs).

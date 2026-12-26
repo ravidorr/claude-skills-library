@@ -1,0 +1,59 @@
+# Chrome extension additions
+
+Apply to every extension, on top of the common file set. Templates are in `assets/chrome-extension/`.
+
+## Ask
+
+Which stores to publish to: Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons. In `publish-stores.yml`, delete the jobs for stores not chosen, with their scripts and tests.
+
+## Files
+
+| Template | Destination |
+| --- | --- |
+| `CHROMEWEBSTORE.md` | `CHROMEWEBSTORE.md` |
+| `SECURITY.md` | `SECURITY.md` (replaces the common template) |
+| `workflows/*` | `.github/workflows/*` |
+| `scripts/*` | `scripts/*` |
+| `test/*` | `test/*` |
+
+Placeholders: `{{VERSION}}` is the `package.json` version. The others are in `file-map.md`.
+
+## package.json
+
+- `check-version`: `node scripts/check-version-sync.mjs`
+- `validate:security-policy`: `node scripts/validate-security-policy-version.mjs`
+- `test:security-policy`: `node --test scripts/validate-security-policy-version.test.mjs`
+- `package`: `npm run build && bash scripts/package.sh`
+- `build` writes the extension to `dist/<project-name>/`.
+- Dev dependencies: `semver`, `eslint-plugin-no-emoji`, `eslint-plugin-no-em-dash`.
+
+Keep `shippedDirectories` in `scripts/should-publish.mjs` in step with what the build reads. Without Firefox, delete `scripts/verify-package.sh` and the steps that call it.
+
+## ESLint
+
+Add to `eslint.config.mjs`, keeping everything already there:
+
+```js
+import noEmojiPlugin from 'eslint-plugin-no-emoji';
+import noEmDashPlugin from 'eslint-plugin-no-em-dash';
+
+// Inside tseslint.config(...), as one more entry:
+{
+  plugins: { 'no-emoji': noEmojiPlugin, 'no-em-dash': noEmDashPlugin },
+  rules: { 'no-emoji/no-emoji': 'error', 'no-em-dash/no-em-dash': 'error' },
+},
+```
+
+## Store setup (manual, by the user)
+
+The first submission to each store is manual. Then set:
+
+| Store | Repository variables | Secrets |
+| --- | --- | --- |
+| Chrome | `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_SERVICE_ACCOUNT`, `CWS_EXTENSION_ID`, `CWS_PUBLISHER_ID` | none |
+| Edge (environment `edge-addons`) | `EDGE_PRODUCT_ID` | `EDGE_CLIENT_ID`, `EDGE_API_KEY` |
+| Firefox (environment `firefox-addons`) | `AMO_ADDON_ID` | `AMO_JWT_ISSUER`, `AMO_JWT_SECRET` |
+
+Firefox also needs `browser_specific_settings.gecko.id` and `data_collection_permissions` in the manifest.
+
+Publishing runs on merge to `main`. It is outward-facing: confirm with the user before adding the workflow.

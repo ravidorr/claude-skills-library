@@ -2,7 +2,7 @@
 
 0. Default branch must be `main`: confirm with `git symbolic-ref --short HEAD` before pushing; after creation confirm `gh repo view --json defaultBranchRef -q .defaultBranchRef.name` prints `main`, otherwise `gh repo edit --default-branch main`.
 1. Verify auth and owner access: `gh auth status` (the active account must have the `repo` scope, add `read:org` for orgs). Use the owner the user named in Step 1; never infer it. List orgs with `gh api user/orgs -q '.[].login'`. For an org, check `gh api orgs/<org>/memberships/<login> -q .role` and, if creation fails with 403, the org may restrict repo creation to owners: report it and ask for a different owner or for the user to get permission. If the user has several `gh` accounts, switch with `gh auth switch`.
-2. Create the repo with the chosen visibility (`--private` or `--public`, always asked, no default) using GitHub's own first commit, never a push to `main`: `gh repo create <owner>/<name> --<private|public> --add-readme --description "<desc>"`. Then work on `chore/project-baseline`, push that branch, and open a draft PR. Never `git push origin main`.
+2. Create the repo with the chosen visibility (`--private` or `--public`, always asked, no default) using GitHub's own first commit, never a push to `main`: `gh repo create <owner>/<name> --<private|public> --add-readme --description "<desc>"`. Then work on `chore/project-baseline`, push that branch, and open a PR that is ready for review. Never `git push origin main`.
 3. Topics: `gh repo edit --add-topic <t1>,<t2>`.
 4. Advanced Security defaults (Settings > Advanced Security, and what the repository's Security tab shows). **When the repo is public, every row below is required, not optional, and must be verified before the run is reported complete.** Target state, copied from `ravidorr/eslint-plugin-no-emoji`:
 
@@ -56,7 +56,7 @@ gh api -X PUT repos/<owner>/<name>/branches/main/protection --input - <<'JSON'
 {
   "required_status_checks": { "strict": true, "contexts": ["quality"] },
   "enforce_admins": false,
-  "required_pull_request_reviews": { "required_approving_review_count": 1 },
+  "required_pull_request_reviews": { "required_approving_review_count": 0 },
   "restrictions": null,
   "required_linear_history": true,
   "allow_force_pushes": false,
@@ -80,7 +80,7 @@ gh api -X POST repos/<owner>/<name>/rulesets --input - <<'JSON'
     { "type": "deletion" },
     { "type": "non_fast_forward" },
     { "type": "required_linear_history" },
-    { "type": "pull_request", "parameters": { "required_approving_review_count": 1, "dismiss_stale_reviews_on_push": false, "require_code_owner_review": false, "require_last_push_approval": false, "required_review_thread_resolution": false } },
+    { "type": "pull_request", "parameters": { "required_approving_review_count": 0, "dismiss_stale_reviews_on_push": false, "require_code_owner_review": false, "require_last_push_approval": false, "required_review_thread_resolution": false } },
     { "type": "required_status_checks", "parameters": { "strict_required_status_checks_policy": true, "required_status_checks": [ { "context": "quality" } ] } }
   ]
 }
@@ -89,8 +89,8 @@ JSON
 
 If both are refused, report the exact error and the manual path (Settings > Branches > Add rule). Do not silently skip.
 
-Note: with required PR review and a solo maintainer, the owner cannot approve their own PR; either set `required_approving_review_count` to 0 for solo repos (ask the user) or leave `enforce_admins` false so the owner can merge.
+Required approvals are 0 because a solo maintainer cannot approve their own PR. A pull request and the required checks are still enforced. Set the count to 1 only when the repository has more than one maintainer.
 
-PRs created later: always drafts (`gh pr create --draft`), title `<JIRA-KEY> - <ticket title>`.
+PRs created later: always ready for review (`gh pr create`). Titles are descriptive; use `<JIRA-KEY> - <ticket title>` only in Jira projects.
 
 Observed (2026-10-09): a private repo under a free personal account returns 403 "Upgrade to GitHub Pro or make this repository public to enable this feature." for both the classic protection API and rulesets. Do not make a repo public to work around it without the user's explicit yes.

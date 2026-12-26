@@ -9,7 +9,7 @@ Creates a new GitHub project, or audits and updates an existing one, so it carri
 - Generates the standard files: `.editorconfig`, `.npmrc`, `.nvmrc`, `llms.txt`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, policy docs, and a README with a standard badge block
 - Wires Husky hooks (`pre-commit`, `pre-push`, `commit-msg`, `post-commit`) and GitHub Actions (CI with a 100% coverage gate and a release gate, plus a release workflow) and a Dependabot configuration
 - Applies GitHub settings: branch protection where GitHub allows it, Dependabot, secret scanning, and code scanning for public repositories
-- Never pushes to `main`: work goes on a branch and reaches `main` through a draft pull request
+- Never pushes to `main`: work goes on a branch and reaches `main` through a pull request
 
 ## Who It's For
 

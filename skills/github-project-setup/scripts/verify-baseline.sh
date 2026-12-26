@@ -40,6 +40,12 @@ check "lint script covers markdown" "grep -q 'markdownlint' package.json"
 check ".nvmrc matches engines lower bound" "node -e \"const v=require('fs').readFileSync('.nvmrc','utf8').trim();const e=require('./package.json').engines.node;process.exit(e.includes(v)?0:1)\""
 check "default branch is main" "git show-ref --verify --quiet refs/heads/main || git show-ref --verify --quiet refs/remotes/origin/main"
 check "design-system present (or documented omission)" "test -d design-system"
+if [ -f manifest.json ] && grep -q manifest_version manifest.json; then
+  for f in CHROMEWEBSTORE.md .github/workflows/publish-stores.yml .github/workflows/security-policy-version.yml scripts/validate-security-policy-version.mjs; do
+    check "extension file $f" "test -f $f"
+  done
+  check "ESLint bans emoji and em dashes" "grep -q no-emoji eslint.config.mjs && grep -q no-em-dash eslint.config.mjs"
+fi
 if command -v gh >/dev/null 2>&1 && git remote get-url origin >/dev/null 2>&1; then
   slug="$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null)"
   if [ -n "$slug" ]; then

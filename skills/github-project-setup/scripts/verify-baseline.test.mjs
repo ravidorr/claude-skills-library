@@ -108,3 +108,14 @@ test('baseline verification rejects repositories without a main ref', () => {
     assertVerifierCheck(result, 'FAIL', 'default branch is main');
   });
 });
+
+test('extension files are required only when there is an extension manifest', () => {
+  withTempDir((root) => {
+    assert.doesNotMatch(runVerifier(root).stdout, /extension file/);
+    writeFileSync(join(root, 'manifest.json'), '{"manifest_version": 3}\n');
+    assertVerifierCheck(runVerifier(root), 'FAIL', 'extension file CHROMEWEBSTORE.md');
+    writeFileSync(join(root, 'CHROMEWEBSTORE.md'), '# Listing\n');
+    assertVerifierCheck(runVerifier(root), 'ok', 'extension file CHROMEWEBSTORE.md');
+  });
+});
+

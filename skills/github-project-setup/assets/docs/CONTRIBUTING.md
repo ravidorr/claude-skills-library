@@ -13,7 +13,7 @@ nvm install && nvm use
 2. Make changes. Hooks run lint on commit and the full suite on push; never bypass them.
 3. Commit subjects start with a Jira key: `{{JIRA_PREFIX}}-123 - Message`.
 4. If the PR changes `src/`, `package.json`, or `tsconfig.json`, update `CHANGELOG.md` and bump the version in `package.json` (one SemVer bump per PR).
-5. Open a **draft** PR titled `<JIRA-KEY> - <ticket title>`.
+5. Open a PR titled `<JIRA-KEY> - <ticket title>`, ready for review, not as a draft.
 
 ## Standards
 
