@@ -32,6 +32,11 @@ function gitOutput(args) {
   return execFileSync('git', args, { encoding: 'utf8' });
 }
 
+// False for the pull request that adds the extension to the repository.
+function existsAt(revision, file) {
+  return gitOutput(['ls-tree', '--name-only', revision, '--', file]).trim() !== '';
+}
+
 function runCli() {
   const mergeSha = process.env.MERGE_SHA;
   const headSha = process.env.HEAD_SHA;
@@ -51,13 +56,16 @@ function runCli() {
     .trim()
     .split('\n')
     .filter(Boolean);
-  const result = shouldPublish({
+  const isNewExtension = !existsAt(mergeBase, 'manifest.json');
+  const result = !isNewExtension && shouldPublish({
     changedFiles,
     baseManifest: JSON.parse(gitOutput(['show', `${mergeBase}:manifest.json`])),
     headManifest: JSON.parse(gitOutput(['show', `${headSha}:manifest.json`]))
   });
 
-  if (!result) {
+  if (isNewExtension) {
+    process.stdout.write('::notice::New extension: the first store submission is manual; skipping store publish.\n');
+  } else if (!result) {
     process.stdout.write('::notice::No shipped extension files changed; skipping store publish.\n');
   }
 

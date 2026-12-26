@@ -29,6 +29,10 @@ Placeholders: `{{VERSION}}` is the `package.json` version. The others are in `fi
 
 Keep `shippedDirectories` in `scripts/should-publish.mjs` in step with what the build reads. Without Firefox, delete `scripts/verify-package.sh` and the steps that call it.
 
+## Version bumps
+
+`check-release.mjs` also requires a bump for `manifest.json`, `icons/` and `design-system/`. In `AGENTS.md` and `CONTRIBUTING.md`, add those paths to the list of changes that need a version bump.
+
 ## ESLint
 
 Add to `eslint.config.mjs`, keeping everything already there:
@@ -56,4 +60,4 @@ The first submission to each store is manual. Then set:
 
 Firefox also needs `browser_specific_settings.gecko.id` and `data_collection_permissions` in the manifest.
 
-Publishing runs on merge to `main`. It is outward-facing: confirm with the user before adding the workflow.
+Publishing runs on merge to `main`, except for the pull request that first adds `manifest.json`. It is outward-facing: confirm with the user before adding the workflow.

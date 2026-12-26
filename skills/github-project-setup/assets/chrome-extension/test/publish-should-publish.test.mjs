@@ -175,6 +175,20 @@ describe('should-publish CLI', () => {
     expect(localThis.stdout).toBe('publish=true\n');
   });
 
+  it('skips the pull request that first adds the extension', () => {
+    const localThis = { stdout: undefined };
+
+    localThis.stdout = withRepository((root) => {
+      git(root, 'rm', '--quiet', 'manifest.json');
+      git(root, 'commit', '--quiet', '-m', 'no extension yet');
+
+      return runCli(root, mergePullRequest(root, 'manifest.json', `${JSON.stringify(baseManifest)}\n`));
+    });
+
+    expect(localThis.stdout).toContain('first store submission is manual');
+    expect(localThis.stdout).toContain('publish=false\n');
+  });
+
   it('requires both revisions', () => {
     const localThis = { stderr: undefined };
 

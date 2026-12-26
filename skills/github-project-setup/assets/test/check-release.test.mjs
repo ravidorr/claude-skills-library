@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   assertTagMatchesPackageVersion,
   extractChangelogNotes,
+  isBrowserExtension,
   requiresRelease,
   runReleaseGate,
   validateRelease,
@@ -139,6 +140,17 @@ describe('requiresRelease', () => {
     localThis.result = requiresRelease(localThis.changedFiles);
 
     expect(localThis.result).toBe(expected);
+  });
+});
+
+describe('extension release paths', () => {
+  it.each(['manifest.json', 'icons/icon16.png', 'design-system/tokens.css'])('requires a release for %s', (file) => {
+    expect(requiresRelease([file], { extension: true })).toBe(true);
+    expect(requiresRelease([file])).toBe(false);
+  });
+
+  it('detects an extension by its manifest', () => {
+    expect(isBrowserExtension('no-such-manifest.json')).toBe(false);
   });
 });
 
