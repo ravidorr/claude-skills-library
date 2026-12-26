@@ -44,6 +44,7 @@ if [ -f manifest.json ] && grep -q manifest_version manifest.json; then
   for f in CHROMEWEBSTORE.md .github/workflows/security-policy-version.yml scripts/validate-security-policy-version.mjs; do
     check "extension file $f" "test -f $f"
   done
+  check "package.json defines check-version" "grep -q '\"check-version\"' package.json"
   check "CI runs check-version" "grep -q 'check-version' .github/workflows/ci.yml"
   check "pre-push runs check-version" "grep -q 'check-version' .husky/pre-push"
   [ -f .github/workflows/publish-stores.yml ] || echo "info  no publish-stores.yml (fine when store publishing was declined)"

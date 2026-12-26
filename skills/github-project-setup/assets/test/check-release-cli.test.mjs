@@ -11,7 +11,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, expect, it } from '@jest/globals';
+// The same file runs under Jest and Vitest.
+const { describe, expect, it } = await import(process.env.VITEST ? 'vitest' : '@jest/globals');
 
 const repoRoot = join(fileURLToPath(import.meta.url), '..', '..');
 const scriptPath = join(repoRoot, 'scripts/check-release.mjs');

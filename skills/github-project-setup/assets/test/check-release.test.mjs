@@ -1,4 +1,3 @@
-import { describe, expect, it } from '@jest/globals';
 
 import {
   assertTagMatchesPackageVersion,
@@ -9,6 +8,9 @@ import {
   validateRelease,
   validateTaggedRelease
 } from '../scripts/check-release.mjs';
+
+// The same file runs under Jest and Vitest.
+const { describe, expect, it } = await import(process.env.VITEST ? 'vitest' : '@jest/globals');
 
 describe('validateRelease', () => {
   it('accepts a changed semantic version represented in the changelog', () => {
